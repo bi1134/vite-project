@@ -141,8 +141,10 @@
 }
 
 .btn {
-    padding: 0 12px;
-    height: 36px;
+    padding: 8px 12px;
+    /* Matched add-cover-btn */
+    height: auto;
+    /* Remove fixed height to adapt to padding */
     border-radius: 6px;
     font-weight: 600;
     font-size: 15px;
@@ -151,26 +153,37 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
+    /* Matched add-cover-btn */
+    transition: background-color 0.2s;
 }
 
-.btn-primary {
-    background-color: #1b74e4;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #1562c2;
-}
-
+/* Default (Light Mode) */
+.btn-primary,
 .btn-secondary {
-    background-color: var(--btn-secondary-bg);
-    color: var(--btn-secondary-text);
+    background-color: #1b74e4;
+    /* Facebook Blue */
+    color: #ffffff;
 }
 
+.btn-primary:hover,
 .btn-secondary:hover {
-    background-color: var(--hover-bg);
-    filter: brightness(0.95);
+    background-color: #1562c2;
+    /* Darker Blue */
+}
+
+/* Dark Mode Overrides */
+body[data-theme='dark'] .profile-card .btn-primary,
+body[data-theme='dark'] .profile-card .btn-secondary {
+    background-color: #3a3b3c;
+    /* Dark Grey */
+    color: #e4e6eb;
+}
+
+body[data-theme='dark'] .profile-card .btn-primary:hover,
+body[data-theme='dark'] .profile-card .btn-secondary:hover {
+    background-color: #4e4f50;
+    /* Lighter Grey */
 }
 
 /* Responsive adjust */

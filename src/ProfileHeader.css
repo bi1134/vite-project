@@ -1,0 +1,144 @@
+.header {
+    height: 60px;
+    background-color: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: background-color 0.3s ease;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.header-logo img {
+    height: 40px;
+    width: auto;
+}
+
+.header-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 0 20px;
+}
+
+.search-bar {
+    background-color: var(--bg-secondary);
+    border-radius: 50px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid var(--divider);
+    /* Added outline */
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.search-bar input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    color: var(--text-primary);
+    width: 100%;
+    margin-left: 5px;
+}
+
+.search-bar input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Theme Switcher */
+.theme-switch {
+    width: 60px;
+    height: 30px;
+    background-color: var(--bg-secondary);
+    border-radius: 15px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    border: 1px solid var(--divider);
+}
+
+.theme-switch-thumb {
+    width: 26px;
+    height: 26px;
+    background-color: var(--bg-card);
+    border-radius: 50%;
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Logic for rendering handled by JS typically toggling class, 
+   but here we might rely on the component state for icon. 
+   If we want slide effect: */
+[data-theme='dark'] .theme-switch-thumb {
+    transform: translateX(30px);
+}
+
+/* Logout Button */
+.btn-logout {
+    margin-left: 5px;
+    padding: 0 12px;
+    height: 36px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #d1d5db;
+    /* Darker than default bg-secondary (#e4e6eb) for Light Mode */
+    color: var(--text-primary);
+    transition: background-color 0.2s, filter 0.2s;
+}
+
+.btn-logout:hover {
+    filter: brightness(0.9);
+}
+
+/* Dark Mode Override for Logout */
+body[data-theme='dark'] .btn-logout {
+    background-color: #4e4f50;
+    /* Lighter than default bg-secondary (#3a3b3c) for Dark Mode */
+}
+
+body[data-theme='dark'] .btn-logout:hover {
+    background-color: #5e5f60;
+}
+
+@media (max-width: 768px) {
+    .search-bar {
+        display: none;
+    }
+}

@@ -16,6 +16,12 @@
   --btn-secondary-text: #050505;
   --input-bg: #f0f2f5;
 
+  /* Custom Button Vars: Light Mode -> Blue */
+  --btn-custom-bg: #1b74e4;
+  --btn-custom-text: #ffffff;
+  --btn-custom-hover: #1562c2;
+  /* Darker blue on hover */
+
   color: var(--text-primary);
   background-color: var(--bg-primary);
 
@@ -36,6 +42,12 @@
   --btn-secondary-bg: #3a3b3c;
   --btn-secondary-text: #e4e6eb;
   --input-bg: #3a3b3c;
+
+  /* Custom Button Vars: Dark Mode -> Dark Grey */
+  --btn-custom-bg: #3a3b3c;
+  --btn-custom-text: #e4e6eb;
+  --btn-custom-hover: #4e4f50;
+  /* Lighter grey on hover */
 }
 
 body {

@@ -147,6 +147,14 @@
         grid-column: 4;
         grid-row: 3;
     }
+
+    /* Reset all spans if a card is expanded */
+    .card-grid--has-expanded .magic-bento-card:not(.magic-bento-card--expanded) {
+        grid-column: span 1 !important;
+        grid-row: span 1 !important;
+        min-height: 180px;
+        /* Optional: Uniform height for small cards */
+    }
 }
 
 /* Border glow effect */
@@ -180,7 +188,7 @@
 
 .magic-bento-card--border-glow:hover {
     box-shadow:
-        0 4px 20px rgba(46, 24, 78, 0.4),
+        0 4px 20px rgba(var(--glow-color), 0.1),
         0 0 30px rgba(var(--glow-color), 0.2);
 }
 
@@ -203,8 +211,8 @@
 
 .particle-container:hover {
     box-shadow:
-        0 4px 20px rgba(46, 24, 78, 0.2),
-        0 0 30px var(--purple-glow);
+        0 4px 20px rgba(var(--glow-color), 0.1),
+        0 0 30px rgba(var(--glow-color), 0.2);
 }
 
 /* Global spotlight styles */
@@ -218,4 +226,40 @@
 .bento-section {
     position: relative;
     user-select: none;
+}
+
+/* Expanded State */
+.magic-bento-card--expanded {
+    grid-column: 1 / -1 !important;
+    min-height: 450px !important;
+    z-index: 10;
+    /* view-transition-name is set inline via JS */
+}
+
+/* Close Button */
+.bento-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    /* Moved to top-right */
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 24px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+}
+
+.bento-close-btn:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: scale(1.1);
 }

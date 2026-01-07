@@ -1,11 +1,13 @@
 import { useState, useRef } from "react";
+import { Plus, Pen } from "lucide-react";
 import "./Card.css";
 // You can keep a default image or start null
 import defaultProfile from "./assets/penishead.jpg";
 
-function Card() {
+function Card({ user }) {
     // State for user info
-    const [name] = useState("Your Name");
+    // Use user.name if available, fallback to "Your Name"
+    const [name] = useState(user?.name || "Your Name");
     const [followers] = useState(120); // Example count
 
     // State for images
@@ -86,10 +88,10 @@ function Card() {
                 {/* Right Actions */}
                 <div className="action-buttons">
                     <button className="btn btn-primary" onClick={handleReels}>
-                        <span>+</span> Reels
+                        <Plus size={16} strokeWidth={3} /> Reels
                     </button>
                     <button className="btn btn-secondary" onClick={handleEditInfo}>
-                        <span>✎</span> Edit profile
+                        <Pen size={16} strokeWidth={3} /> Edit profile
                     </button>
                 </div>
             </div>

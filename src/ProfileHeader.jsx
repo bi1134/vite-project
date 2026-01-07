@@ -1,9 +1,9 @@
 import React from 'react';
-import './Header.css';
+import './ProfileHeader.css';
 import logoLight from './assets/logo.png';
 import logoDark from './assets/logo-dark.png';
 
-function Header({ theme, toggleTheme }) {
+function ProfileHeader({ theme, toggleTheme, onLogout }) {
     // Use the correct logo based on theme. 
     // Assuming 'theme' is 'light' or 'dark' string.
     const logoSrc = theme === 'dark' ? logoDark : logoLight;
@@ -22,7 +22,7 @@ function Header({ theme, toggleTheme }) {
                 <div className="search-bar">
                     {/* Simple unicode search icon */}
                     <span style={{ marginRight: '8px', opacity: 0.6 }}>🔍</span>
-                    <input type="text" placeholder="Search Facebook" />
+                    <input type="text" placeholder="Search HKRman" />
                 </div>
             </div>
 
@@ -33,9 +33,18 @@ function Header({ theme, toggleTheme }) {
                         {theme === 'dark' ? '🌙' : '☀️'}
                     </div>
                 </div>
+                {/* Logout Button */}
+                {onLogout && (
+                    <button
+                        className="btn-logout"
+                        onClick={onLogout}
+                    >
+                        Logout
+                    </button>
+                )}
             </div>
         </div>
     );
 }
 
-export default Header;
+export default ProfileHeader;

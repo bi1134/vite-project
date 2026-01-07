@@ -89,7 +89,8 @@ const ParticleCard = ({
     glowColor = DEFAULT_GLOW_COLOR,
     enableTilt = true,
     clickEffect = false,
-    enableMagnetism = false
+    enableMagnetism = false,
+    ...props
 }) => {
     const cardRef = useRef(null);
     const particlesRef = useRef([]);
@@ -303,6 +304,16 @@ const ParticleCard = ({
             element.removeEventListener('mousemove', handleMouseMove);
             element.removeEventListener('click', handleClick);
             clearAllParticles();
+
+            // Reset transforms on cleanup (crucial for when 'enableTilt' becomes false on expand)
+            gsap.to(element, {
+                rotateX: 0,
+                rotateY: 0,
+                x: 0,
+                y: 0,
+                duration: 0.5,
+                ease: 'power2.out'
+            });
         };
     }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
 
@@ -311,6 +322,7 @@ const ParticleCard = ({
             ref={cardRef}
             className={`${className} particle-container`}
             style={{ ...style, position: 'relative', overflow: 'hidden' }}
+            {...props}
         >
             {children}
         </div>
@@ -449,8 +461,8 @@ const GlobalSpotlight = ({
     return null;
 };
 
-const BentoCardGrid = ({ children, gridRef }) => (
-    <div className="card-grid bento-section" ref={gridRef}>
+const BentoCardGrid = ({ children, gridRef, hasExpanded }) => (
+    <div className={`card-grid bento-section ${hasExpanded ? 'card-grid--has-expanded' : ''}`} ref={gridRef}>
         {children}
     </div>
 );
@@ -487,6 +499,32 @@ const MagicBento = ({
     const isMobile = useMobileDetection();
     const shouldDisableAnimations = disableAnimations || isMobile;
 
+    const [expandedIndex, setExpandedIndex] = useState(null);
+
+    const handleCardClick = (index, e) => {
+        if (expandedIndex === index) return;
+
+        // Use View Transitions API if available for smooth layout animation
+        if (document.startViewTransition) {
+            document.startViewTransition(() => {
+                setExpandedIndex(index);
+            });
+        } else {
+            setExpandedIndex(index);
+        }
+    };
+
+    const handleClose = (e) => {
+        e.stopPropagation();
+        if (document.startViewTransition) {
+            document.startViewTransition(() => {
+                setExpandedIndex(null);
+            });
+        } else {
+            setExpandedIndex(null);
+        }
+    };
+
     return (
         <>
             {enableSpotlight && (
@@ -499,16 +537,24 @@ const MagicBento = ({
                 />
             )}
 
-            <BentoCardGrid gridRef={gridRef}>
+            <BentoCardGrid gridRef={gridRef} hasExpanded={expandedIndex !== null}>
                 {cardData.map((card, index) => {
-                    const baseClassName = `magic-bento-card ${textAutoHide ? 'magic-bento-card--text-autohide' : ''} ${enableBorderGlow ? 'magic-bento-card--border-glow' : ''}`;
+                    const isExpanded = expandedIndex === index;
+                    const baseClassName = `magic-bento-card ${textAutoHide && !isExpanded ? 'magic-bento-card--text-autohide' : ''} ${enableBorderGlow ? 'magic-bento-card--border-glow' : ''} ${isExpanded ? 'magic-bento-card--expanded' : ''}`;
                     const cardProps = {
                         className: baseClassName,
                         style: {
-                            // backgroundColor: card.color, // Removed to allow CSS theme variables to work
-                            '--glow-color': glowColor
-                        }
+                            '--glow-color': glowColor,
+                            viewTransitionName: `bento-card-${index}` // Unique name for FLIP animation
+                        },
+                        onClick: (e) => handleCardClick(index, e)
                     };
+
+                    const closeButton = isExpanded && (
+                        <button className="bento-close-btn" onClick={handleClose}>
+                            ×
+                        </button>
+                    );
 
                     if (enableStars) {
                         return (
@@ -518,16 +564,22 @@ const MagicBento = ({
                                 disableAnimations={shouldDisableAnimations}
                                 particleCount={particleCount}
                                 glowColor={glowColor}
-                                enableTilt={enableTilt}
+                                enableTilt={enableTilt && !isExpanded} // Disable tilt when expanded for stability
                                 clickEffect={clickEffect}
-                                enableMagnetism={enableMagnetism}
+                                enableMagnetism={enableMagnetism && !isExpanded}
                             >
+                                {closeButton}
                                 <div className="magic-bento-card__header">
                                     <div className="magic-bento-card__label">{card.label}</div>
                                 </div>
                                 <div className="magic-bento-card__content">
                                     <h2 className="magic-bento-card__title">{card.title}</h2>
                                     <p className="magic-bento-card__description">{card.description}</p>
+                                    {isExpanded && (
+                                        <div style={{ marginTop: '1rem', animation: 'fadeIn 0.5s' }}>
+                                            <p>This is the expanded content area. You can put more details, images, or controls here.</p>
+                                        </div>
+                                    )}
                                 </div>
                             </ParticleCard>
                         );
@@ -541,7 +593,7 @@ const MagicBento = ({
                                 if (!el) return;
 
                                 const handleMouseMove = e => {
-                                    if (shouldDisableAnimations) return;
+                                    if (shouldDisableAnimations || isExpanded) return; // Disable hover effects when expanded
 
                                     const rect = el.getBoundingClientRect();
                                     const x = e.clientX - rect.left;
@@ -596,6 +648,8 @@ const MagicBento = ({
                                 };
 
                                 const handleClick = e => {
+                                    handleCardClick(index, e); // Trigger expansion
+
                                     if (!clickEffect || shouldDisableAnimations) return;
 
                                     const rect = el.getBoundingClientRect();
@@ -640,17 +694,23 @@ const MagicBento = ({
                                     );
                                 };
 
-                                el.addEventListener('mousemove', handleMouseMove);
-                                el.addEventListener('mouseleave', handleMouseLeave);
-                                el.addEventListener('click', handleClick);
+                                el.onmousemove = handleMouseMove;
+                                el.onmouseleave = handleMouseLeave;
+                                el.onclick = handleClick;
                             }}
                         >
+                            {closeButton}
                             <div className="magic-bento-card__header">
                                 <div className="magic-bento-card__label">{card.label}</div>
                             </div>
                             <div className="magic-bento-card__content">
                                 <h2 className="magic-bento-card__title">{card.title}</h2>
                                 <p className="magic-bento-card__description">{card.description}</p>
+                                {isExpanded && (
+                                    <div style={{ marginTop: '1rem', animation: 'fadeIn 0.5s' }}>
+                                        <p>This is the expanded content area. You can put more details, images, or controls here.</p>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     );
